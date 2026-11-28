@@ -39,8 +39,10 @@ npm run preview:https   # production build with the offline service worker, http
 3. If the page doesn't load, allow Node.js through Windows Defender Firewall on **private** networks.
 
 Use `preview:https` to test airplane mode: open it once online, then turn the network off and reload.
-For judges, or any device that isn't on your network, deploy `dist/` to any static host (GitHub Pages, Netlify).
-Set `BASE_PATH=/<repo>/` for GitHub Pages.
+For judges, or any device that isn't on your network, use the hosted reader at
+**https://alicia112233.github.io/GhostDisk/**. Every push to `main` runs the offline guard and unit tests, then
+redeploys it ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)). To host it elsewhere, deploy `dist/` to
+any static host; set `BASE_PATH=/<repo>/` when it is served from a subpath.
 
 ## Features
 | Feature | What it does |
