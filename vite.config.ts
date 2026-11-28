@@ -1,17 +1,23 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import basicSsl from '@vitejs/plugin-basic-ssl';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // BASE_PATH lets the same build run at / (local, Netlify) or /<repo>/ (GitHub Pages).
 const base = process.env.BASE_PATH ?? '/';
 
-export default defineConfig({
+// `--mode https` serves over a self-signed certificate on the LAN so phone cameras work
+// (getUserMedia needs a secure context). Normal dev, preview and e2e stay on plain HTTP.
+export default defineConfig(({ mode }) => ({
   base,
+  server: mode === 'https' ? { host: true } : undefined,
+  preview: mode === 'https' ? { host: true } : undefined,
   plugins: [
     react(),
     tailwindcss(),
+    ...(mode === 'https' ? [basicSsl({ name: 'ghostdisk-lan' })] : []),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
@@ -46,4 +52,4 @@ export default defineConfig({
     environment: 'node',
     testTimeout: 30000,
   },
-});
+}));

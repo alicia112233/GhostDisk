@@ -27,8 +27,20 @@ museums and heritage sites, community groups and travellers.
 label, turn on airplane mode, and scan the rest with **Scan → Camera** on a phone. **Scan → Photo** also accepts
 pictures of the sheet.
 
-> Camera access needs HTTPS or localhost. For a phone on your LAN run `npm run build && npx vite preview --host`
-> and use a tunnel or deploy to any static host (GitHub Pages, Netlify). Set `BASE_PATH=/<repo>/` for GitHub Pages.
+### Scanning with a phone on the same Wi-Fi
+Phone browsers only allow the camera over HTTPS, so there is an opt-in HTTPS mode with a self-signed certificate:
+
+```bash
+npm run dev:https       # dev server, https://<your-PC-IP>:5173
+npm run preview:https   # production build with the offline service worker, https://<your-PC-IP>:4173
+```
+1. Use the `Network: https://…` address Vite prints for your Wi-Fi adapter.
+2. On the phone, accept the certificate warning once (Chrome: *Advanced → Proceed*; Safari: *Show Details → visit this website*).
+3. If the page doesn't load, allow Node.js through Windows Defender Firewall on **private** networks.
+
+Use `preview:https` to test airplane mode: open it once online, then turn the network off and reload.
+For judges, or any device that isn't on your network, deploy `dist/` to any static host (GitHub Pages, Netlify).
+Set `BASE_PATH=/<repo>/` for GitHub Pages.
 
 ## Features
 | Feature | What it does |
