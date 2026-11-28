@@ -54,7 +54,7 @@ returning `expect(...)` as false predicates. We fixed the tests and wrote the co
   to the other two agents.
 
 ## 6. MCP
-The Playwright MCP server (`docs/mcp.playwright.json`; copy it to `.kiro/settings/mcp.json`) lets agents open the
+The Playwright MCP server, configured in [`.kiro/settings/mcp.json`](../.kiro/settings/mcp.json), lets agents open the
 app, resize to phone and desktop viewports, take snapshots and read console errors. The same checks run in CI-style
 form in `e2e/offline.spec.ts`, which asserts no horizontal overflow on Desktop Chrome and Pixel 7.
 
