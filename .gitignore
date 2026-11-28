@@ -8,3 +8,4 @@ e2e/screenshots/
 _*.txt
 .DS_Store
 # NOTE: .kiro/ is intentionally committed. Judges use it to verify Kiro usage.
+.vscode/
