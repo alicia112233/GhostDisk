@@ -1,0 +1,33 @@
+import { expect, test } from '@playwright/test';
+
+test('the reader works with no network after the first visit', async ({ page, context }) => {
+  await page.goto('/?noboot');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  // Reload once so the page is controlled by the service worker.
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /The internet you can print/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Scan', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Read a disk' })).toBeVisible();
+  await page.getByRole('link', { name: 'Studio', exact: true }).click();
+  await expect(page.getByTestId('disk-sheet')).toBeVisible();
+});
+
+test('screens render at every size', async ({ page }, info) => {
+  for (const [name, path] of [
+    ['library', '/?noboot#/'],
+    ['studio', '/?noboot#/studio'],
+    ['scanner', '/?noboot#/scan'],
+  ] as const) {
+    await page.goto(path);
+    await page.waitForTimeout(400);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${name} has horizontal overflow`).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: `e2e/screenshots/${info.project.name}-${name}.png`, fullPage: true });
+  }
+});

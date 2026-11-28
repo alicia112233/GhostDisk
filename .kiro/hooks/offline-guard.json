@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Offline guard",
+      "description": "Block any change that introduces a runtime network call or remote asset into the app source.",
+      "trigger": "PostFileSave",
+      "matcher": "(src[\\\\/].*\\.(ts|tsx|css)|index\\.html)$",
+      "action": { "type": "command", "command": "node scripts/offline-guard.mjs" },
+      "timeout": 30
+    }
+  ]
+}

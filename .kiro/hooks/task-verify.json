@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Verify after each spec task",
+      "description": "When a spec task finishes, typecheck and run all unit and property tests before moving on.",
+      "trigger": "PostTaskExec",
+      "action": { "type": "command", "command": "npm run typecheck && npm test" },
+      "timeout": 240
+    }
+  ]
+}

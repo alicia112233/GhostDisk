@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Accessibility and theme review",
+      "description": "After a view or component is saved, review it against the UI and accessibility steering.",
+      "trigger": "PostFileSave",
+      "matcher": "src[\\\\/](views|components)[\\\\/].*\\.tsx$",
+      "action": {
+        "type": "agent",
+        "prompt": "A UI file was just saved. Review only the changed file against .kiro/steering/ui-accessibility.md and .kiro/steering/product.md: real buttons/links with accessible names, aria-live for progress, role=alert for errors, focus-visible kept, colour tokens used with their meaning (phosphor = verified, ecto = resurrected, blood = rejected), no decorative effect that does not represent a data state, no dangerouslySetInnerHTML of pack content. List concrete issues with line numbers and fix only clear violations."
+      }
+    }
+  ]
+}

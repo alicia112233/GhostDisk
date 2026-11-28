@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Codec round-trip guard",
+      "description": "Whenever codec, erasure, frame or pack code is saved, run the property-based round-trip and resurrection tests (P1-P8).",
+      "trigger": "PostFileSave",
+      "matcher": "src[\\\\/]core[\\\\/].*\\.ts$",
+      "action": { "type": "command", "command": "npx vitest run src/core --reporter=dot" },
+      "timeout": 120
+    },
+    {
+      "name": "Sector format change review",
+      "description": "If the sector byte layout changes, make sure docs, version and tests are updated together.",
+      "trigger": "PostFileSave",
+      "matcher": "src[\\\\/]core[\\\\/]frame\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "frame.ts was just saved. Compare the byte layout comment at the top of src/core/frame.ts with serializeFrame/parseFrame and with the 'Sector format (v1)' table in .kiro/specs/ghostdisk-codec/design.md. If the layout changed: confirm FRAME_VERSION was bumped, update the design table, and make sure codec.test.ts P5a/P5b still exercise the new fields. Report any mismatch; do not change unrelated code."
+      }
+    }
+  ]
+}

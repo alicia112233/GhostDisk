@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+@import '@fontsource/vt323/400.css';
+
+@theme {
+  --color-void: #07090c;
+  --color-crypt: #0d1117;
+  --color-tomb: #151b23;
+  --color-bone: #e6edf3;
+  --color-fog: #8b98a5;
+  --color-phosphor: #39ff88;
+  --color-phosphor-dim: #1f8f4e;
+  --color-ecto: #b48cff;
+  --color-amber: #ffb347;
+  --color-blood: #ff5470;
+  --font-pixel: 'VT323', ui-monospace, monospace;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  background: var(--color-void);
+  color: var(--color-bone);
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgb(57 255 136 / 0.07), transparent 60%),
+    radial-gradient(900px 500px at 100% 100%, rgb(180 140 255 / 0.06), transparent 60%),
+    var(--color-void);
+}
+
+/* CRT scanlines, purely decorative */
+.crt::after {
+  content: '';
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px);
+  z-index: 60;
+}
+
+.glow {
+  text-shadow: 0 0 6px rgb(57 255 136 / 0.65), 0 0 18px rgb(57 255 136 / 0.35);
+}
+.glow-ecto {
+  text-shadow: 0 0 6px rgb(180 140 255 / 0.7), 0 0 18px rgb(180 140 255 / 0.4);
+}
+
+.panel {
+  background: linear-gradient(180deg, rgb(21 27 35 / 0.85), rgb(13 17 23 / 0.85));
+  border: 1px solid rgb(57 255 136 / 0.14);
+  border-radius: 1rem;
+  backdrop-filter: blur(8px);
+}
+
+.capsule {
+  background: linear-gradient(135deg, rgb(57 255 136 / 0.10), rgb(180 140 255 / 0.08));
+  border: 1px solid rgb(57 255 136 / 0.25);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 10px 40px -20px rgb(57 255 136 / 0.5);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-phosphor);
+  outline-offset: 2px;
+}
+
+.torn {
+  clip-path: polygon(0 0, 100% 0, 100% 18%, 88% 26%, 100% 38%, 92% 52%, 100% 66%, 86% 78%, 100% 100%, 0 100%, 10% 82%, 0 70%, 8% 54%, 0 40%, 12% 28%, 0 14%);
+}
+
+@keyframes scan-sweep {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+.scan-line {
+  animation: scan-sweep 2.2s linear infinite;
+  background: linear-gradient(to bottom, transparent, rgb(57 255 136 / 0.35), transparent);
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+.cursor-blink { animation: blink 1s steps(1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Printing: only the disk sheet goes to paper */
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  body { background: white !important; }
+  body * { visibility: hidden; }
+  .print-sheet, .print-sheet * { visibility: visible; }
+  .print-sheet { position: absolute; inset: 0; margin: 0; box-shadow: none !important; }
+  .crt::after { display: none; }
+}

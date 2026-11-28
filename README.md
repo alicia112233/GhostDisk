@@ -1,0 +1,88 @@
+# 👻 GhostDisk: The Internet You Can Print
+
+**Kiroween 2026 · Category: Resurrection**
+
+What if a piece of paper could become an app, without the internet?
+
+GhostDisk brings back the floppy disk as printed paper. A GhostDisk is an A4 sheet of QR "sectors" that holds an
+entire interactive app: schedules, checklists, FAQs, contacts, in several languages. Scan it and the app is rebuilt
+on your phone. There is no link and no server, and you need no signal once the reader is installed.
+
+**Resurrection Mode:** each disk carries Reed-Solomon parity sectors. Tear off part of the sheet, scan what is left,
+and the missing sectors are rebuilt mathematically. Damage beyond the limit is refused, never guessed.
+
+## Why
+Most QR codes are links. Links die when the network is down, the venue is crowded, the museum is underground or the
+website expires. GhostDisk puts the information itself on the paper. It suits school camps, orientation weeks,
+museums and heritage sites, community groups and travellers.
+
+## Try it in 60 seconds (no printer, no camera)
+1. `npm install && npm run dev`, then open http://localhost:5173
+2. Go to **Studio**. The "Night Owl Orientation" demo disk is already burned.
+3. Press **Rip a strip**, or tap individual codes to tear them off.
+4. Press **Scan what's left →** and watch the missing sectors turn purple as they are resurrected.
+5. Open the recovered app, tick a checklist item, search "ghost tour", and switch to Spanish.
+
+**The real thing:** print the sheet (A4, 100% scale), cut or tear off up to the "Lose up to N" codes shown on the
+label, turn on airplane mode, and scan the rest with **Scan → Camera** on a phone. **Scan → Photo** also accepts
+pictures of the sheet.
+
+> Camera access needs HTTPS or localhost. For a phone on your LAN run `npm run build && npx vite preview --host`
+> and use a tunnel or deploy to any static host (GitHub Pages, Netlify). Set `BASE_PATH=/<repo>/` for GitHub Pages.
+
+## Features
+| Feature | What it does |
+|---|---|
+| GhostDisk Studio | Form and JSON editor, three templates, languages, label colour, redundancy level |
+| Disk Generator | Prints an A4 sheet of k data + m parity sectors, or exports a PNG |
+| Ghost Scanner | Camera (native `BarcodeDetector` reads many codes per frame; ZXing fallback sweeps crops) or photos |
+| Resurrection Mode | Any k of k+m sectors rebuild the disk, in any order |
+| Disk Integrity Check | Per-sector CRC-32, payload CRC-32, zero padding, strict inflate, UTF-8 and schema validation |
+| Offline Runtime | Pages, schedules, FAQ, contacts, persistent checklists, full-text search, language switch |
+| Disk Library | Recovered disks stored in IndexedDB; reprint a pristine copy of a torn disk |
+| PWA | Service worker precaches everything; works in airplane mode after the first visit |
+
+## How it works
+```
+pack JSON → validate → deflate → k data shards → + m Cauchy Reed-Solomon parity shards (GF(2^8))
+          → 18-byte header + CRC-32 → Base45 → QR alphanumeric mode → printed sheet
+```
+- **Erasure code:** a systematic Cauchy Reed-Solomon code written from scratch in `src/core/erasure.ts`. Every square
+  submatrix of a Cauchy matrix is invertible, so *any* k sectors suffice.
+- **Base45 (RFC 9285):** maps bytes onto the 45-character QR alphanumeric set, which QR stores at 5.5 bits per character.
+- **Every sector repeats the header**, so the first code scanned tells the reader the shape of the whole disk.
+
+Full design and the sector byte layout: [`.kiro/specs/ghostdisk-codec/design.md`](.kiro/specs/ghostdisk-codec/design.md).
+
+## Correctness, checked by property-based tests
+| Property | Claim |
+|---|---|
+| P1 | decode(encode(pack)) = pack |
+| P2 | Scan order does not matter |
+| P3 | Any m missing sectors are resurrected |
+| P4 | m + 1 missing sectors is refused |
+| P5 | A damaged sector is rejected; a forged one never produces a different pack |
+| P6 | Re-scanning is idempotent |
+| P7 | Sectors from another disk are isolated |
+| P8 | A resurrected disk reprints identically |
+
+## Commands
+```bash
+npm run dev          # dev server
+npm test             # 49 unit + property-based tests (Vitest + fast-check)
+npm run test:e2e     # 12 Playwright tests: desktop + Pixel 7, offline, real optical decode
+npm run build        # production PWA in dist/
+npm run verify       # offline guard + typecheck + unit + e2e
+```
+Run `npx playwright install chromium` once before the e2e tests.
+
+## Built with Kiro
+See [`docs/KIRO.md`](docs/KIRO.md) for how specs, steering, hooks, custom agents, property-based testing, MCP and
+Kiro CLI were used. Everything lives in [`.kiro/`](.kiro).
+
+## Stack
+React 19, TypeScript, Tailwind CSS 4, Vite 8, vite-plugin-pwa, IndexedDB (`idb`), `qrcode`, ZXing, pako, Motion,
+Vitest, fast-check, Playwright.
+
+## License
+[MIT](LICENSE)

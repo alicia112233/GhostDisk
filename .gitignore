@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dev-dist/
+e2e/results/
+e2e/report/
+e2e/screenshots/
+*.log
+_*.txt
+.DS_Store
+# NOTE: .kiro/ is intentionally committed. Judges use it to verify Kiro usage.
