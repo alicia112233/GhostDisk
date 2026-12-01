@@ -18,6 +18,33 @@ the first things to fail, exactly when people need shelter locations and first-a
 information itself on the paper. It suits emergency go-sheets, school camps, orientation weeks, museums and heritage
 sites, community groups and travellers.
 
+## How can it work offline?
+Opening a website needs internet, and so does GhostDisk, but only once, to install the reader. After that, the
+paper carries the app.
+
+**1. The reader is installed once.** The first visit to the reader downloads it like any website. GhostDisk is a
+Progressive Web App: its service worker saves a full copy of the reader on the phone. From then on it opens from that
+copy, even in airplane mode, like an app installed from an app store.
+
+**2. The content is in the codes, not behind them.** A normal QR code holds a link, so the phone still has to fetch
+the page from a server. GhostDisk's codes hold the data itself (pages, checklists, contacts), compressed and split
+across the sheet. Scanning is just reading text from paper, and the phone puts the pieces back together.
+
+```
+Normal QR:   paper ──► link ──► internet ──► server ──► content    ✗ fails offline
+GhostDisk:   paper ──► content (inside the codes) ──► phone         ✓ no network needed
+```
+
+**3. Tearing works because of parity codes.** A disk of k data codes also carries m parity codes calculated from
+the data (Reed-Solomon). Any k of the k + m codes rebuild everything, so up to m can be lost. That is arithmetic on
+the phone, with no server involved.
+
+**The catch:** the reader has to be opened online at least once before it's needed. In practice organisers share the
+reader link ahead of time (when the go-sheet is handed out, or during orientation). Volunteers whose phones already
+have it can pass disks on with **Beam**, phone to phone with no network, or a school or council can pre-install it on
+shared devices. "No signal" means no signal *at scan time*, which is when the paper is in your hand and the network
+is gone.
+
 ## Try it in 60 seconds (no printer, no camera)
 1. `npm install && npm run dev`, then open http://localhost:5173
 2. Go to **Studio**. The "Night Owl Orientation" demo disk is already burned.
