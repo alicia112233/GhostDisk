@@ -6,7 +6,13 @@ export type Route =
   | { name: 'scan' }
   | { name: 'studio' }
   | { name: 'disk'; id: string }
-  | { name: 'print'; id: string };
+  | { name: 'print'; id: string }
+  | { name: 'beam'; id: string };
+
+/** Routes that show one disk from the library. */
+export function diskRouteId(route: Route): string | null {
+  return route.name === 'disk' || route.name === 'print' || route.name === 'beam' ? route.id : null;
+}
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
@@ -21,6 +27,9 @@ export function parseHash(hash: string): Route {
     case 'print':
       if (parts[1]) return { name: 'print', id: parts[1] };
       break;
+    case 'beam':
+      if (parts[1]) return { name: 'beam', id: parts[1] };
+      break;
   }
   return { name: 'library' };
 }
@@ -31,6 +40,7 @@ export function href(route: Route): string {
       return '#/';
     case 'disk':
     case 'print':
+    case 'beam':
       return `#/${route.name}/${encodeURIComponent(route.id)}`;
     default:
       return `#/${route.name}`;

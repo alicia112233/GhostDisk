@@ -2,7 +2,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { BootScreen } from './components/BootScreen';
 import { TopBar } from './components/TopBar';
-import { useRoute } from './lib/router';
+import { diskRouteId, useRoute } from './lib/router';
+import { Beam } from './views/Beam';
 import { Library } from './views/Library';
 import { PrintView } from './views/PrintView';
 import { Runtime } from './views/Runtime';
@@ -27,7 +28,8 @@ export default function App() {
     setBooting(false);
   }, []);
 
-  const key = route.name === 'disk' || route.name === 'print' ? `${route.name}/${route.id}` : route.name;
+  const diskId = diskRouteId(route);
+  const key = diskId ? `${route.name}/${diskId}` : route.name;
 
   return (
     <div className="crt min-h-dvh">
@@ -44,6 +46,7 @@ export default function App() {
           {route.name === 'studio' && <Studio />}
           {route.name === 'disk' && <Runtime id={route.id} />}
           {route.name === 'print' && <PrintView id={route.id} />}
+          {route.name === 'beam' && <Beam id={route.id} />}
         </motion.main>
       </AnimatePresence>
     </div>

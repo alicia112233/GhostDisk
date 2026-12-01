@@ -1,10 +1,21 @@
 import { hex32 } from '../core/crc32';
 import type { GhostPack } from '../core/pack';
-import { gridColumns } from '../components/DiskSheet';
 import { qrMatrix } from './qr';
+import { gridColumns, planSheets, sectorLabel } from './sheetLayout';
 
-/** Render the disk sheet to an A4 PNG (200 dpi) for sharing or printing elsewhere. */
-export async function renderSheetPng(pack: GhostPack, frames: string[], diskId: number, k: number, m: number): Promise<Blob> {
+/**
+ * Render one disk sheet to an A4 PNG (200 dpi) for sharing or printing elsewhere.
+ * `indices` selects the sectors on this sheet (default: all); `sheet` labels multi-sheet disks.
+ */
+export async function renderSheetPng(
+  pack: GhostPack,
+  frames: string[],
+  diskId: number,
+  k: number,
+  m: number,
+  indices: readonly number[] = frames.map((_, i) => i),
+  sheet: { n: number; of: number } = { n: 1, of: 1 },
+): Promise<Blob> {
   const W = 1654;
   const H = 2339;
   const pad = 90;
@@ -29,18 +40,20 @@ export async function renderSheetPng(pack: GhostPack, frames: string[], diskId: 
   ctx.fillText(`ID ${hex32(diskId)}`, W - pad, pad + 36);
   ctx.fillText(`${k} data + ${m} parity`, W - pad, pad + 72);
   ctx.fillText(`lose up to ${m}`, W - pad, pad + 108);
+  if (sheet.of > 1) ctx.fillText(`sheet ${sheet.n} of ${sheet.of}`, W - pad, pad + 144);
   ctx.textAlign = 'left';
 
   const top = pad + 220;
   const bottom = H - pad - 80;
-  const cols = gridColumns(frames.length);
-  const rows = Math.ceil(frames.length / cols);
+  const cols = gridColumns(indices.length);
+  const rows = Math.ceil(indices.length / cols);
   const gap = 36;
   const cell = Math.min((W - 2 * pad - gap * (cols - 1)) / cols, (bottom - top - gap * (rows - 1)) / rows - 34);
 
-  frames.forEach((f, i) => {
-    const r = Math.floor(i / cols);
-    const c = i % cols;
+  indices.forEach((i, pos) => {
+    const f = frames[i];
+    const r = Math.floor(pos / cols);
+    const c = pos % cols;
     const x = pad + c * (cell + gap);
     const y = top + r * (cell + 34 + gap);
     const q = qrMatrix(f);
@@ -56,15 +69,30 @@ export async function renderSheetPng(pack: GhostPack, frames: string[], diskId: 
     }
     ctx.font = '24px monospace';
     ctx.fillStyle = '#555';
-    const parity = i >= k;
-    ctx.fillText(`${String(i + 1).padStart(2, '0')}/${frames.length}  ${parity ? 'P' : 'D'}${(parity ? i - k : i) + 1}`, x + mod * quiet, y + cell + 26);
+    const page = sheet.of > 1 ? `S${sheet.n} ` : '';
+    ctx.fillText(`${page}${String(i + 1).padStart(2, '0')}/${frames.length}  ${sectorLabel(i, k)}`, x + mod * quiet, y + cell + 26);
   });
 
   ctx.font = '28px sans-serif';
   ctx.fillStyle = '#333';
-  ctx.fillText(`Scan any ${k} of these ${frames.length} codes with the GhostDisk reader. No internet needed.`, pad, H - pad);
+  ctx.fillText(
+    sheet.of > 1
+      ? `Scan any ${k} of all ${frames.length} codes, from any of the ${sheet.of} sheets. No internet needed.`
+      : `Scan any ${k} of these ${frames.length} codes with the GhostDisk reader. No internet needed.`,
+    pad,
+    H - pad,
+  );
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png'));
+}
+
+/** Download one PNG per sheet. Single-sheet disks keep the plain `<base>.png` name. */
+export async function downloadSheetPngs(pack: GhostPack, frames: string[], diskId: number, k: number, m: number, base: string): Promise<void> {
+  const sheets = planSheets(frames.length);
+  for (let s = 0; s < sheets.length; s++) {
+    const blob = await renderSheetPng(pack, frames, diskId, k, m, sheets[s], { n: s + 1, of: sheets.length });
+    downloadBlob(blob, sheets.length > 1 ? `${base}-sheet${s + 1}of${sheets.length}.png` : `${base}.png`);
+  }
 }
 
 export function downloadBlob(blob: Blob, filename: string): void {

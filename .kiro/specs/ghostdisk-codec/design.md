@@ -84,6 +84,13 @@ erasure code for k <= 24, m <= 16 (`erasure.test.ts`), validator idempotence and
 | Too few sectors | `canRecover = false` | "N more needed", button disabled |
 | Payload check fails | `IntegrityError` | Alert, nothing stored |
 
+## Multi-sheet disks and Beam
+Both are layout over the unchanged v1 sector format. Decoding never depends on which sheet or screen a sector came from.
+- Sheets: `planSheets` (`src/lib/sheetLayout.ts`) splits sectors into balanced sheets of at most 30 (6 x 5). Because the
+  code is MDS, losing a whole sheet is survivable exactly when its sector count is at most m; the Studio states this.
+- Beam (`#/beam/<id>`): shows one sector at a time, 600 ms each (under 3 changes per second), whole pixels per module and
+  a 4-module quiet zone for screen-to-camera reading. Pause and step controls satisfy WCAG 2.2.2.
+
 ## Testing strategy
 See `.kiro/steering/testing.md`. Unit/property tests run on every core save via the `core-roundtrip` hook.
 Playwright covers the tear-and-resurrect flow, real optical decode of QR PNGs, offline reload and layout at desktop and mobile sizes.

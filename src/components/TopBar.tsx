@@ -19,7 +19,7 @@ export function TopBar({ current }: { current: Route['name'] }) {
         </a>
         <nav className="ml-auto flex items-center gap-1" aria-label="Main">
           {NAV.map((n) => {
-            const active = current === n.key || (n.key === 'library' && (current === 'disk' || current === 'print'));
+            const active = current === n.key || (n.key === 'library' && (current === 'disk' || current === 'print' || current === 'beam'));
             return (
               <a
                 key={n.key}

@@ -99,5 +99,10 @@ body {
   body * { visibility: hidden; }
   .print-sheet, .print-sheet * { visibility: visible; }
   .print-sheet { position: absolute; inset: 0; margin: 0; box-shadow: none !important; }
+  /* Multi-sheet disks: the stack sits at the top of the page and each sheet gets its own A4 page. */
+  .print-sheets { position: absolute; top: 0; left: 0; width: 100%; margin: 0 !important; }
+  .print-sheets > * + * { margin-top: 0 !important; }
+  .print-sheets .print-sheet { position: relative; inset: auto; break-after: page; }
+  .print-sheets .print-sheet:last-child { break-after: auto; }
   .crt::after { display: none; }
 }

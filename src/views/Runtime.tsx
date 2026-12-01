@@ -84,9 +84,14 @@ export function Runtime({ id }: { id: string }) {
             {pack.author && <span>by {pack.author}</span>}
           </p>
         </div>
-        <LinkButton href={href({ name: 'print', id })} className="hidden px-3 py-1.5 text-xs sm:inline-flex">
-          Reprint
-        </LinkButton>
+        <div className="flex shrink-0 flex-col gap-1.5">
+          <LinkButton href={href({ name: 'beam', id })} className="min-h-10 px-3 py-1.5 text-xs" aria-label="Beam this disk to another phone">
+            Beam
+          </LinkButton>
+          <LinkButton href={href({ name: 'print', id })} className="hidden px-3 py-1.5 text-xs sm:inline-flex">
+            Reprint
+          </LinkButton>
+        </div>
       </header>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">

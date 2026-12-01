@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
-import { DiskSheet } from '../components/DiskSheet';
+import { DiskSheets } from '../components/DiskSheet';
 import { Button, Panel, Stat } from '../components/ui';
 import { type EncodedDisk, encodePack, packToBytes } from '../core/codec';
 import { type GhostPack, validatePack } from '../core/pack';
@@ -8,7 +8,8 @@ import { ORIENTATION_PACK, TEMPLATES } from '../core/templates';
 import { setSimulatedScan } from '../lib/handoff';
 import { storeEncoded } from '../lib/library';
 import { href, navigate } from '../lib/router';
-import { downloadBlob, renderSheetPng } from '../lib/sheetPng';
+import { largestSheet, planSheets } from '../lib/sheetLayout';
+import { downloadSheetPngs } from '../lib/sheetPng';
 import { PackEditor } from './studio/PackEditor';
 
 const DRAFT_KEY = 'ghostdisk.studio.draft';
@@ -56,6 +57,7 @@ export function Studio() {
   }, [draft, redundancy]);
 
   const total = encoded.ok ? encoded.disk.frames.length : 0;
+  const sheets = useMemo(() => planSheets(total), [total]);
   useEffect(() => setTorn(new Set()), [total, encoded.ok && encoded.disk.diskId]);
 
   const replace = (p: GhostPack) => {
@@ -169,6 +171,18 @@ export function Studio() {
                   <Stat label="Sectors" value={`${encoded.disk.k}+${encoded.disk.m}`} />
                   <Stat label="Tear-proof" value={`${encoded.disk.m} codes`} tone="ecto" />
                 </div>
+                {sheets.length > 1 && (
+                  <p className="mt-3 text-sm text-fog" data-testid="sheet-summary">
+                    This disk needs {sheets.length} A4 sheets.{' '}
+                    {largestSheet(sheets) <= encoded.disk.m ? (
+                      <span className="text-ecto">Losing any one whole sheet is survivable.</span>
+                    ) : (
+                      <span className="text-amber">
+                        Losing a whole sheet ({largestSheet(sheets)} codes) is more than the {encoded.disk.m} it can rebuild. Choose Heavy redundancy to survive that.
+                      </span>
+                    )}
+                  </p>
+                )}
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <span className="font-mono text-[11px] uppercase tracking-widest text-fog">Redundancy</span>
                   <div className="flex gap-1 rounded-lg bg-black/30 p-1" role="radiogroup" aria-label="Redundancy">
@@ -194,11 +208,11 @@ export function Studio() {
                   <Button
                     onClick={async () => {
                       const { disk, pack } = encoded;
-                      const blob = await renderSheetPng(pack, disk.frames, disk.diskId, disk.k, disk.m);
-                      downloadBlob(blob, `ghostdisk-${pack.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png`);
+                      const base = `ghostdisk-${pack.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
+                      await downloadSheetPngs(pack, disk.frames, disk.diskId, disk.k, disk.m, base);
                     }}
                   >
-                    Download PNG
+                    {sheets.length > 1 ? `Download ${sheets.length} PNGs` : 'Download PNG'}
                   </Button>
                   <Button
                     onClick={async () => {
@@ -237,6 +251,12 @@ export function Studio() {
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button onClick={randomTear}>Rip a strip</Button>
+                  {sheets.length > 1 &&
+                    sheets.map((s, n) => (
+                      <Button key={n} onClick={() => setTorn(new Set(s))}>
+                        Lose sheet {n + 1}
+                      </Button>
+                    ))}
                   <Button onClick={() => setTorn(new Set())} disabled={torn.size === 0}>
                     Mend
                   </Button>
@@ -252,7 +272,7 @@ export function Studio() {
               </Panel>
 
               <motion.div layout>
-                <DiskSheet
+                <DiskSheets
                   pack={encoded.pack}
                   frames={encoded.disk.frames}
                   diskId={encoded.disk.diskId}
