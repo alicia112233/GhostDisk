@@ -189,6 +189,12 @@ export function Runtime({ id }: { id: string }) {
                     </Button>
                   )}
                 </div>
+                {speech.failed && (
+                  <p className="rounded-lg bg-amber/10 p-2 text-sm text-amber" role="alert">
+                    This device's voice for this language isn't working offline. Download it in your phone's text-to-speech
+                    settings (often under Accessibility), then try again.
+                  </p>
+                )}
                 {page.blocks.map((b, i) => (
                   <BlockView key={i} block={b} q="" checked={checked} onToggle={toggle} />
                 ))}
