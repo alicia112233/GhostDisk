@@ -194,8 +194,107 @@ export const CAMP_PACK: GhostPack = {
   ],
 };
 
+/**
+ * Disaster preparedness: the case where "no signal" is not an inconvenience. Cell towers
+ * and power fail first in floods, storms and earthquakes. Taped to a fridge or a shelter
+ * door, this sheet still works. Place names are fictional; numbers say "local" on purpose.
+ */
+export const EMERGENCY_PACK: GhostPack = {
+  v: 1,
+  title: 'Riverside Flood Go-Sheet',
+  subtitle: 'What to do when the water rises',
+  author: 'Riverside Neighbourhood Watch',
+  accent: '#ff5470',
+  langs: ['en', 'es'],
+  pages: [
+    {
+      id: 'now',
+      title: 'Right now',
+      icon: '🚨',
+      lang: 'en',
+      blocks: [
+        { type: 'callout', tone: 'warn', text: 'If water is entering your home: switch off power at the mains, take your go-bag, move to higher ground. Never walk or drive through flood water.' },
+        { type: 'text', text: '- Call the **local emergency number** if anyone is in danger\n- Text instead of calling when networks are busy\n- Check on neighbours who live alone' },
+      ],
+    },
+    {
+      id: 'shelters',
+      title: 'Shelters',
+      icon: '🏫',
+      lang: 'en',
+      blocks: [
+        {
+          type: 'schedule',
+          title: 'Evacuation points (nearest first)',
+          items: [
+            { time: 'A', title: 'Hilltop Primary School', place: 'Hall, 14 Ridge Rd', note: 'Pets allowed' },
+            { time: 'B', title: 'St Anne’s Community Centre', place: '2 Chapel Lane', note: 'Wheelchair access' },
+            { time: 'C', title: 'Northgate Sports Hall', place: 'Car park entrance', note: 'Medical post' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'gobag',
+      title: 'Go-bag',
+      icon: '🎒',
+      lang: 'en',
+      blocks: [
+        {
+          type: 'checklist',
+          id: 'gobag',
+          title: 'Pack it before you need it',
+          items: [
+            { id: 'water', label: 'Water: 3 litres per person' },
+            { id: 'meds', label: 'Medicines and prescriptions' },
+            { id: 'docs', label: 'ID and documents in a zip bag' },
+            { id: 'torch', label: 'Torch and spare batteries' },
+            { id: 'power', label: 'Charged power bank' },
+            { id: 'cash', label: 'Some cash' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'aid',
+      title: 'First aid',
+      icon: '🩹',
+      lang: 'en',
+      blocks: [
+        {
+          type: 'faq',
+          items: [
+            { q: 'Someone is bleeding heavily', a: 'Press firmly on the wound with a clean cloth and keep pressing. Raise the limb if you can.' },
+            { q: 'Someone is cold and shivering', a: 'Remove wet clothes, wrap them in dry blankets, give warm (not hot) drinks.' },
+            { q: 'Can I drink tap water?', a: 'Not until the council says it is safe. Use bottled water or boil it first.' },
+          ],
+        },
+        {
+          type: 'contacts',
+          title: 'Who to find',
+          items: [
+            { name: 'Flood warden', role: 'Yellow vest', detail: 'At every shelter' },
+            { name: 'Street captain', role: 'Your road', detail: 'House with the blue door sign' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'ahora',
+      title: 'Ahora',
+      icon: '🚨',
+      lang: 'es',
+      blocks: [
+        { type: 'callout', tone: 'warn', text: 'Si entra agua en casa: corte la electricidad, tome su mochila de emergencia y suba a un lugar alto. Nunca camine ni conduzca por agua de inundación.' },
+        { type: 'text', text: '- Refugio A: Escuela Hilltop, 14 Ridge Rd\n- Refugio B: Centro St Anne, 2 Chapel Lane\n- Envíe mensajes de texto si las redes están saturadas' },
+      ],
+    },
+  ],
+};
+
 export const TEMPLATES: { id: string; label: string; pack: GhostPack }[] = [
   { id: 'orientation', label: 'University orientation', pack: ORIENTATION_PACK },
+  { id: 'emergency', label: 'Emergency go-sheet', pack: EMERGENCY_PACK },
   { id: 'museum', label: 'Museum exhibition', pack: MUSEUM_PACK },
   { id: 'camp', label: 'School camp', pack: CAMP_PACK },
 ];

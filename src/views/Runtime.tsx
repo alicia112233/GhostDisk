@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { PixelFloppy } from '../components/PixelFloppy';
-import { LinkButton } from '../components/ui';
+import { Button, LinkButton } from '../components/ui';
 import { blockText, type GhostPack } from '../core/pack';
 import { getDisk, getProgress, setProgress, type StoredDisk } from '../lib/db';
 import { href } from '../lib/router';
+import { speakableText, useReadAloud } from '../lib/speech';
 import { BlockView } from './runtime/Blocks';
 
 function visiblePages(pack: GhostPack, lang: string | null) {
@@ -37,6 +38,10 @@ export function Runtime({ id }: { id: string }) {
 
   const pages = useMemo(() => (disk ? visiblePages(disk.pack, lang) : []), [disk, lang]);
   const page = pages.find((p) => p.id === pageId) ?? pages[0];
+  const speech = useReadAloud(page?.lang ?? lang);
+  const { stop } = speech;
+  // Never keep reading a page that is no longer on screen.
+  useEffect(() => stop(), [page?.id, lang, stop]);
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -75,8 +80,9 @@ export function Runtime({ id }: { id: string }) {
       <header className="capsule flex items-center gap-4 rounded-2xl p-4" style={{ borderColor: `${accent}55` }}>
         <PixelFloppy accent={accent} size={64} className="shrink-0" />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-pixel text-4xl leading-none text-bone">{pack.title}</h1>
-          {pack.subtitle && <p className="truncate text-fog">{pack.subtitle}</p>}
+          {/* Wrap rather than truncate: on a phone "Riverside F…" loses the one thing the header is for. */}
+          <h1 className="line-clamp-2 font-pixel text-3xl leading-[0.95] text-bone [overflow-wrap:anywhere] sm:text-4xl">{pack.title}</h1>
+          {pack.subtitle && <p className="line-clamp-2 text-sm text-fog sm:text-base">{pack.subtitle}</p>}
           <p className="mt-1 flex flex-wrap gap-x-3 font-mono text-[11px] text-fog">
             <span className="text-phosphor">✓ integrity verified</span>
             <span>{disk.frames.length} sectors</span>
@@ -170,7 +176,19 @@ export function Runtime({ id }: { id: string }) {
                 className="panel mt-4 space-y-5 p-5"
                 aria-label={page.title}
               >
-                <h2 className="font-pixel text-3xl text-bone">{page.title}</h2>
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="font-pixel text-3xl text-bone">{page.title}</h2>
+                  {speech.voice && (
+                    <Button
+                      onClick={() => (speech.speaking ? speech.stop() : speech.speak(speakableText(page)))}
+                      aria-pressed={speech.speaking}
+                      className="min-h-10 shrink-0 px-3 py-1.5 text-xs"
+                    >
+                      <span aria-hidden>{speech.speaking ? '■' : '🔊'}</span>
+                      {speech.speaking ? 'Stop' : 'Read aloud'}
+                    </Button>
+                  )}
+                </div>
                 {page.blocks.map((b, i) => (
                   <BlockView key={i} block={b} q="" checked={checked} onToggle={toggle} />
                 ))}

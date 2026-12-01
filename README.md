@@ -13,8 +13,10 @@ and the missing sectors are rebuilt mathematically. Damage beyond the limit is r
 
 ## Why
 Most QR codes are links. Links die when the network is down, the venue is crowded, the museum is underground or the
-website expires. GhostDisk puts the information itself on the paper. It suits school camps, orientation weeks,
-museums and heritage sites, community groups and travellers.
+website expires. The worst case is an emergency: in floods, storms and earthquakes, cell towers and power are among
+the first things to fail, exactly when people need shelter locations and first-aid steps. GhostDisk puts the
+information itself on the paper. It suits emergency go-sheets, school camps, orientation weeks, museums and heritage
+sites, community groups and travellers.
 
 ## Try it in 60 seconds (no printer, no camera)
 1. `npm install && npm run dev`, then open http://localhost:5173
@@ -47,12 +49,15 @@ any static host; set `BASE_PATH=/<repo>/` when it is served from a subpath.
 ## Features
 | Feature | What it does |
 |---|---|
-| GhostDisk Studio | Form and JSON editor, three templates, languages, label colour, redundancy level |
+| GhostDisk Studio | Form and JSON editor, four templates (orientation, emergency go-sheet, museum, camp), languages, label colour, redundancy level |
 | Disk Generator | Prints an A4 sheet of k data + m parity sectors, or exports a PNG |
-| Ghost Scanner | Camera (native `BarcodeDetector` reads many codes per frame; ZXing fallback sweeps crops) or photos |
+| Multi-sheet disks | Packs too big for one page span several A4 sheets; Studio warns when losing a whole sheet would exceed m |
+| Ghost Scanner | Camera (native `BarcodeDetector` reads many codes per frame; ZXing fallback alternates a square centre crop with quadrant sweeps) or photos |
 | Resurrection Mode | Any k of k+m sectors rebuild the disk, in any order |
 | Disk Integrity Check | Per-sector CRC-32, payload CRC-32, zero padding, strict inflate, UTF-8 and schema validation |
 | Offline Runtime | Pages, schedules, FAQ, contacts, persistent checklists, full-text search, language switch |
+| Read aloud | Reads the current page with an on-device voice only (`localService`), so it works offline; hidden when no local voice speaks the page language |
+| Beam | Shares a library disk phone to phone by cycling its sectors on screen; the other phone scans them. Nothing leaves the device but light |
 | Disk Library | Recovered disks stored in IndexedDB; reprint a pristine copy of a torn disk |
 | PWA | Service worker precaches everything; works in airplane mode after the first visit |
 
@@ -83,8 +88,8 @@ Full design and the sector byte layout: [`.kiro/specs/ghostdisk-codec/design.md`
 ## Commands
 ```bash
 npm run dev          # dev server
-npm test             # 49 unit + property-based tests (Vitest + fast-check)
-npm run test:e2e     # 12 Playwright tests: desktop + Pixel 7, offline, real optical decode
+npm test             # 61 unit + property-based tests (Vitest + fast-check)
+npm run test:e2e     # 20 Playwright tests: desktop + Pixel 7, offline, real optical decode, beam, multi-sheet
 npm run build        # production PWA in dist/
 npm run verify       # offline guard + typecheck + unit + e2e
 ```

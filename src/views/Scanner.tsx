@@ -77,7 +77,8 @@ function Viewfinder({ onText, active }: { onText: (t: string) => void; active: b
     if (!active || !video.current) return;
     let session: CameraSession | null = null;
     let cancelled = false;
-    startCamera(video.current, (t) => cb.current(t))
+    const abort = new AbortController();
+    startCamera(video.current, (t) => cb.current(t), abort.signal)
       .then((s) => {
         if (cancelled) s.stop();
         else {
@@ -85,9 +86,13 @@ function Viewfinder({ onText, active }: { onText: (t: string) => void; active: b
           setEngine(s.engine);
         }
       })
-      .catch((e) => setError(e instanceof CameraError ? e.message : 'Could not start the camera.'));
+      .catch((e) => {
+        if (e instanceof CameraError && e.code === 'aborted') return;
+        setError(e instanceof CameraError ? e.message : 'Could not start the camera.');
+      });
     return () => {
       cancelled = true;
+      abort.abort();
       session?.stop();
     };
   }, [active]);

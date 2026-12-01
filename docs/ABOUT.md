@@ -2,6 +2,8 @@
 
 Most QR codes are links, and a link only works while the network behind it does. At a school camp, in an underground museum, or during orientation week with a thousand people on one cell tower, the poster with the QR code is just decoration. And if the website expires, the code is dead for good.
 
+The worst case is an emergency. In floods, storms and earthquakes, cell towers and power are among the first things to fail, at the exact moment people need shelter locations, a go-bag checklist and first-aid steps. A flood poster with a QR code on it becomes a dead link when it matters most.
+
 We kept thinking about floppy disks. A floppy didn't point to the software. It *was* the software. Kiroween's Resurrection category gave us the excuse to bring it back, this time as paper.
 
 ## What it does
@@ -10,10 +12,12 @@ A **GhostDisk** is an A4 sheet of QR "sectors" that holds an entire interactive 
 
 **Resurrection Mode:** every disk carries Reed-Solomon parity sectors. A disk with \\( k \\) data sectors and \\( m \\) parity sectors can be rebuilt from *any* \\( k \\) of its \\( k+m \\) sectors, scanned in any order. Tear a strip off the sheet, scan what's left, and the missing sectors turn purple as they're rebuilt. Tear off one more than the label allows and the reader refuses. It never guesses.
 
-- **Studio:** build a disk with a form or JSON editor, pick a template, languages, label colour and redundancy level.
-- **Disk Generator:** print the sheet or export it as a PNG.
+- **Studio:** build a disk with a form or JSON editor, start from a template (emergency go-sheet, orientation week, museum tour, school camp), pick languages, label colour and redundancy level.
+- **Disk Generator:** print the sheet or export it as a PNG. Bigger apps span several A4 sheets.
 - **Ghost Scanner:** scan with the camera or from photos.
 - **Offline Runtime:** pages, schedules, FAQ, contacts, checklists that stay ticked after a reload, full-text search and a language switch.
+- **Read aloud:** any page can be read out with a voice installed on the phone, for people who can't read the screen. It only uses on-device voices, so it works in airplane mode too.
+- **Beam:** no printer? One phone shows the disk's sectors on screen one at a time and another phone scans them. Nothing leaves the device but light.
 - **Library:** recovered disks are stored on the device, and a torn disk can be reprinted as a perfect copy.
 
 ## How we built it
@@ -70,7 +74,7 @@ Paper data has to decode exactly, in any order, survive a stated amount of damag
 - **Custom agents:** *integrity-warden* owns the codec, *crypt-designer* can only touch the UI and checks layouts through the Playwright MCP, and *poltergeist-tester* may only write tests, never production code.
 - **Kiro CLI loop:** the poltergeist tries to make the codec accept bad data, the warden repairs it, and `npm run verify` decides whether the fix stands.
 
-The result: 49 unit and property tests (thousands of generated cases per run) and 12 Playwright tests on Desktop Chrome and a Pixel 7 profile. They cover decoding real QR images with a third of the sectors missing and a full offline reload served by the service worker.
+The result: 61 unit and property tests (thousands of generated cases per run) and 20 Playwright tests on Desktop Chrome and a Pixel 7 profile. They cover decoding real QR images with a third of the sectors missing and a full offline reload served by the service worker.
 
 ## Challenges we ran into
 
@@ -78,6 +82,8 @@ The result: 49 unit and property tests (thousands of generated cases per run) an
 - **Reading a whole sheet of codes.** Most decoders read one QR code at a time. Sweeping ZXing across overlapping crops made photos and non-Android cameras usable.
 - **Phone cameras need HTTPS.** Browsers only allow the camera on a secure origin, so we added an opt-in self-signed HTTPS mode for testing phones on the local Wi-Fi.
 - **Density versus readability.** Bigger shards mean fewer codes, but denser ones that cheap phone cameras struggle with. We settled on about 150 bytes per shard, with at least four data sectors per disk.
+- **A black viewfinder.** When the camera effect re-ran, a cancelled camera request could finish after the live one, take over the video element and then switch it off. The camera now takes an abort signal and never touches the video once it has been cancelled.
+- **Neighbouring codes confuse ZXing.** On a dense sheet, a wide crop catches the finder patterns of the codes on either side. A square centre crop, tried on every other frame, matches where people actually aim. It took a hand-held sweep of a torn sheet from stalling at 5–8 sectors to reading all 9 survivors in about 7 seconds.
 - **Tests that lied.** Property testing caught bugs in our own tests as well as in the code. The fix became a convention in Kiro's testing steering file so it wouldn't happen again.
 
 ## Accomplishments that we're proud of
@@ -95,6 +101,6 @@ The result: 49 unit and property tests (thousands of generated cases per run) an
 
 ## What's next for GhostDisk
 
-- Disks that span several sheets for larger apps.
-- Optional signatures, so organisers can prove a disk is genuine. CRC protects against damage, not against forgers.
-- A template gallery for schools, museums and community groups, and a hosted reader so anyone can scan a disk with nothing to install.
+- Optional signatures, so organisers can prove a disk is genuine. CRC protects against damage, not against forgers. For emergency sheets this matters most.
+- Working with local emergency planners and neighbourhood groups on go-sheet templates for their own area and languages.
+- More on-device voices and right-to-left languages in the runtime.

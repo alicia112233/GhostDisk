@@ -67,7 +67,18 @@ npm run verify
 ```
 The poltergeist attacks, the warden repairs, and the full suite gates the result.
 
+## 8. The spec stays the record after launch
+Work found after the first release goes back into the spec instead of living only in commits. Recording the demo
+video exposed two camera problems: a race that could leave the viewfinder black when the camera effect re-ran, and a
+ZXing crop that let neighbouring codes' finder patterns confuse the decoder on a dense sheet. They are logged as
+task 11 in `tasks.md`, next to the features added at the same time (an emergency go-sheet template and Read aloud),
+each traced to requirement ids. Read aloud added requirement 5.6. The steering shaped it before any code was written:
+`offline-first.md` bans anything that needs the network, so the voice picker accepts only `localService` voices, and
+`speech.test.ts` checks that it never returns a cloud voice. The same gate as every other task closed it: offline
+guard, typecheck, unit tests, then all 20 Playwright tests.
+
 ## Results
-- 49 unit and property tests (thousands of generated cases per run) and 12 Playwright tests on two device profiles.
+- 61 unit and property tests (thousands of generated cases per run) and 20 Playwright tests on two device profiles.
 - E2E covers tearing, going offline, resurrecting, opening the app, keeping checklist ticks across a reload, search,
-  real QR PNGs decoded by ZXing with a third of the sectors missing, and a full offline reload served by the service worker.
+  real QR PNGs decoded by ZXing with a third of the sectors missing, beaming a disk between two browser contexts,
+  multi-sheet disks that survive losing a whole page, and a full offline reload served by the service worker.

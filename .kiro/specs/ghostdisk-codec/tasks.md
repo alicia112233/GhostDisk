@@ -7,8 +7,9 @@ sector frame, then the codec that ties them together. Browser adapters, screens 
 core is proven by property-based tests. Every task traces to requirements in `requirements.md` and, for core work,
 to correctness properties P1-P8 in `design.md`.
 
-All tasks are implemented and verified: 55 unit/property tests and 20 Playwright tests across the desktop and Pixel 7
+All tasks are implemented and verified: 61 unit/property tests and 20 Playwright tests across the desktop and Pixel 7
 projects. Task 9 records changes made after the first pass. Task 10 (multi-sheet disks and Beam) was optional and is done.
+Task 11 records fixes and features found while recording the demo video.
 
 ## Tasks
 
@@ -112,6 +113,18 @@ projects. Task 9 records changes made after the first pass. Task 10 (multi-sheet
   - [x]* 10.3 Write property and e2e tests for 10.1 and 10.2 (`src/lib/sheetLayout.test.ts`, `e2e/multisheet.spec.ts`, `e2e/beam.spec.ts`; beam and print routes added to `e2e/offline.spec.ts`)
     - _Requirements: 1.5, 2.1, 3.3_
 
+- [x] 11. Impact, accessibility and camera robustness (found while recording the demo)
+  - [x] 11.1 Add an "Emergency go-sheet" template (`EMERGENCY_PACK` in `src/core/templates.ts`): shelters, go-bag checklist, first aid, contacts, English and Spanish. The existing template tests check it validates and fits on one sheet (9 data + 5 parity).
+    - _Requirements: 1.1, 5.2, 5.4_
+  - [x] 11.2 Add "Read aloud" to the runtime (`src/lib/speech.ts`, `src/views/Runtime.tsx`): `speakableText` strips markdown and bullets; `pickLocalVoice` only ever returns `localService` voices so speech never needs the network; the control is hidden when no on-device voice speaks the page language; speech stops when the page or language changes. Tests in `src/lib/speech.test.ts`.
+    - _Requirements: 5.6_
+  - [x] 11.3 Fix a camera race in `startCamera` / `Viewfinder`: when the effect re-ran (React StrictMode in dev, or switching Camera/Photo quickly) a cancelled `getUserMedia` could resolve after the live one, overwrite `video.srcObject` and then clear it in `stop()`, leaving a black viewfinder. `startCamera` now takes an `AbortSignal` and never touches the `<video>` once aborted, and `stop()` only detaches its own stream.
+    - _Requirements: 2.1_
+  - [x] 11.4 ZXing camera sweep: try a square centre crop (60% of the short side) on every other tick. People aim at the code they want, and a QR-shaped crop keeps neighbouring codes' finder patterns out. On a simulated hand-held sweep of a torn 14-sector sheet, the reader went from stalling at 5–8 sectors to reading all 9 survivors in about 7 s, three runs out of three.
+    - _Requirements: 2.1, 2.5_
+  - [x] 11.5 Runtime header: let long disk titles wrap to two lines on phones instead of truncating ("Riverside F…"); redraw the ghost `PixelFloppy` as a translucent dashed disk instead of an empty dashed square.
+    - _Requirements: 5.2_
+
 ## Notes
 
 - Tasks marked `*` are optional and are skipped by "Run all tasks".
@@ -137,6 +150,8 @@ flowchart TD
   T8 --> T9[9. Post-review changes]
   T5 --> T10[10. Multi-sheet and Beam]
   T7 --> T10
+  T8 --> T11[11. Impact, accessibility, camera]
+  T10 --> T11
 ```
 
 ```json
@@ -159,7 +174,8 @@ flowchart TD
     { "id": 15, "tasks": ["8.2", "8.3", "8.4", "8.5"] },
     { "id": 16, "tasks": ["9.1", "9.2", "9.3"] },
     { "id": 17, "tasks": ["10.1", "10.2"] },
-    { "id": 18, "tasks": ["10.3"] }
+    { "id": 18, "tasks": ["10.3"] },
+    { "id": 19, "tasks": ["11.1", "11.2", "11.3", "11.4", "11.5"] }
   ]
 }
 ```

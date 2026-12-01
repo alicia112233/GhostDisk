@@ -53,3 +53,4 @@ It must survive physical damage up to a stated limit and must never hand the use
 3. WHEN a checklist item is ticked THE SYSTEM SHALL persist it across reloads.
 4. WHERE a pack has several languages THE SYSTEM SHALL let the user switch and default to the device language.
 5. AFTER the first visit THE SYSTEM SHALL load and run with no network (service worker precache).
+6. WHERE an on-device voice exists for the page language THE SYSTEM SHALL offer to read the current page aloud, using only voices installed on the device (`localService`); IF no such voice exists THEN THE SYSTEM SHALL not show the control.

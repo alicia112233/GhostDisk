@@ -125,7 +125,7 @@ export interface CameraSession {
 
 export class CameraError extends Error {
   constructor(
-    public readonly code: 'unsupported' | 'denied' | 'unavailable',
+    public readonly code: 'unsupported' | 'denied' | 'unavailable' | 'aborted',
     message: string,
   ) {
     super(message);
@@ -133,7 +133,12 @@ export class CameraError extends Error {
   }
 }
 
-export async function startCamera(video: HTMLVideoElement, onText: (text: string) => void): Promise<CameraSession> {
+/**
+ * Open the camera into `video` and decode codes from it. If `signal` aborts while the
+ * permission prompt or device is still opening, the stream is closed and the `<video>` is
+ * left alone: a newer request (for example React re-running the effect) may own it.
+ */
+export async function startCamera(video: HTMLVideoElement, onText: (text: string) => void, signal?: AbortSignal): Promise<CameraSession> {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new CameraError('unsupported', 'This browser cannot open the camera here. Camera access needs HTTPS or localhost.');
   }
@@ -148,6 +153,10 @@ export async function startCamera(video: HTMLVideoElement, onText: (text: string
     throw name === 'NotAllowedError'
       ? new CameraError('denied', 'Camera permission was denied.')
       : new CameraError('unavailable', 'No camera is available.');
+  }
+  if (signal?.aborted) {
+    stream.getTracks().forEach((t) => t.stop());
+    throw new CameraError('aborted', 'The camera request was cancelled.');
   }
   video.srcObject = stream;
   video.setAttribute('playsinline', 'true');
@@ -167,18 +176,22 @@ export async function startCamera(video: HTMLVideoElement, onText: (text: string
         if (native) {
           for (const code of await native.detect(video)) onText(code.rawValue);
         } else {
-          // Rotate through the full frame and its quadrants so ZXing finds different codes.
+          // ZXing reads one code per image, so rotate through the full frame and its quadrants.
+          // People aim at the code they want, so every other tick tries a square at the centre
+          // of the view: QR-shaped, and narrow enough to keep neighbouring codes' finder patterns out.
           const w = video.videoWidth;
           const h = video.videoHeight;
-          const crops: Rect[] = [
+          const s = 0.6 * Math.min(w, h);
+          const centre: Rect = [(w - s) / 2, (h - s) / 2, s, s];
+          const others: Rect[] = [
             [0, 0, w, h],
             [0, 0, w / 2 + w / 8, h / 2 + h / 8],
             [w / 2 - w / 8, 0, w / 2 + w / 8, h / 2 + h / 8],
             [0, h / 2 - h / 8, w / 2 + w / 8, h / 2 + h / 8],
             [w / 2 - w / 8, h / 2 - h / 8, w / 2 + w / 8, h / 2 + h / 8],
-            [w / 4, h / 4, w / 2, h / 2],
           ];
-          drawCrop(video, crops[tick++ % crops.length], canvas, 800);
+          const n = tick++;
+          drawCrop(video, n % 2 === 0 ? centre : others[(n >> 1) % others.length], canvas, 800);
           const text = zxingDecode(canvas);
           if (text) onText(text);
         }
@@ -196,7 +209,8 @@ export async function startCamera(video: HTMLVideoElement, onText: (text: string
       stopped = true;
       window.clearTimeout(timer);
       stream.getTracks().forEach((t) => t.stop());
-      video.srcObject = null;
+      // Only detach our own stream: a newer session may already own this <video>.
+      if (video.srcObject === stream) video.srcObject = null;
     },
   };
 }

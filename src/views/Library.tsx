@@ -35,7 +35,7 @@ function Hero() {
             <PixelFloppy size={220} />
           </motion.div>
           <motion.div
-            className="absolute -right-10 -bottom-4"
+            className="absolute -right-16 -bottom-10"
             animate={{ y: [0, -14, 0], opacity: [0.35, 0.7, 0.35] }}
             transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
           >
